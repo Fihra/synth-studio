@@ -8,3 +8,17 @@ body {
 #content {
     margin-top: 50px;
 }
+
+.side-panel {
+    position:absolute;
+    width: 200px;
+    left: 20px;
+    border: 2px solid blue;
+}
+
+#play-button {
+    background-color: blue;
+    color: white;
+    padding: 15px 30px;
+    border: none;
+}
