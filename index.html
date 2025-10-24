@@ -1,33 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-
     <meta charset="utf-8" />
-
-    <title>XY Pad</title>
+    <title>Synth Studio</title>
     <script src="https://unpkg.com/tone"></script>
-    <!-- The website stylesheet -->
     <link rel="stylesheet" href="style.css" />
-
-    <!-- The website JavaScript file -->
     <script src="script.js" defer></script>
-
   </head>
 
   <body>
     <h1>Synth Studio</h1>
     <h2>Make beeps on the canvas</h2>
 
-    <div style="float: left">
+    <div class="side-panel">
       <h3>Controls:</h3>
-      <p>↑</p>
-      <p>↓</p>
-      <p>R</p>
+      <p>W (+ Vibrato)</p>
+      <p>S (- Vibrato)</p>
+      <p>space (Tremolo)</p>
+      <p>R (Reset)</p>
     </div>
     
-
     <button id="play-button">Play</button>
-    <input id="vibrato-slider" type="range" name="vibrato" min="0.1" max="100.0" value="0.1"/>
+    <!-- <input id="vibrato-slider" type="range" name="vibrato" min="0.1" max="100.0" value="0.1"/> -->
     <div id="content"></div>
      <script src="https://cdn.jsdelivr.net/npm/p5@1.9.3/lib/p5.js"></script>
   </body>
