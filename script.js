@@ -1,6 +1,10 @@
 let mainCanvas;
 const playButton = document.getElementById("play-button");
+const vibratoSlider = document.getElementById("vibrato-slider");
 
+let particles = [];
+
+// Set initial BPM
 Tone.Transport.bpm.value = 160;
 
 let isAudioPlaying = false;
@@ -29,9 +33,11 @@ let chordProgression = [
 ]
 
 // let melody = ["F3", "Ab3", "C4", "G3", "Bb3", "C4", "Eb4", "C4", "Ab4"];
-let melody = ["F", "Ab", "C", "G", "Bb", "C", "Eb", "C", "Ab"];
+let melody = ["F", "Ab", "C", "G", "Bb", "C", "Eb", "Db", "Ab"];
+let fMinorScale = ["F", "G", "Ab", "Bb", "C", "Db", "Eb"];
 
 let octave = 3;
+let detuner = 0;
 
 let bassline = ["F2", null, null, "F2", null,  null, "F2", "C2", "F2", null, null, "F2", null,  null, "F2", "C2", "Db2", null, null, "Db2", null,  null, "Db2", "Ab2", "Db2", null, null, "Db2", null,  null, "Db2", "Ab2"];
 
@@ -84,20 +90,21 @@ const kickPart = new Tone.Loop((time) => {
 }, "4n").start();
 
 const bassPart = new Tone.Sequence((time, note) => {
-  console.log(note);
+  // console.log(note);
   bassSynth.triggerAttackRelease(note, "8n", time);
 }, bassline, "8n").start();
 
-const freeverb = new Tone.Freeverb({
-    roomSize: 0.5,
-    dampening: 1000,
-}).toDestination();
-
+// const freeverb = new Tone.Freeverb({
+//     roomSize: 0.5,
+//     dampening: 1000,
+// }).toDestination();
 
 const vibrato = new Tone.Vibrato({
-  frequency: 5,
+  frequency: 0.1,
   depth: 0.1,
 }).toDestination();
+
+melodicSynth.connect(vibrato);
 
 // synth.connect(filter);
 // synth.chain(vibrato, freeverb);
@@ -193,8 +200,15 @@ function setup(){
 }
 
 function draw(){
+  cursor("crosshair");
+  background(200);
+
+  if(mouseIsPressed === true){
+    ellipse(mouseX, mouseY, 50, 50);
+  }
+
   if(mouseX >= 0 && mouseX <= width && mouseY >= 0 && mouseY <= height){
-    console.log(mouseX, mouseY);
+    // console.log(mouseX, mouseY);
     if(mouseY <= 400 && mouseY >300){
       octave = 2;
     } else if(mouseY < 300 && mouseY > 200){
@@ -208,11 +222,53 @@ function draw(){
 
 }
 
+vibratoSlider.addEventListener("input", (event) => {
+    const vibratoValue = parseFloat(event.target.value);
+    vibrato.frequency.value = vibratoValue;
+    vibrato.depth.value = vibratoValue;
+});
+
 function mousePressed(){
-  currentNote++;
-  melodicSynth.triggerAttack(`${melody[currentNote % melody.length]}${octave}`);
+  // currentNote++;
+  // melodicSynth.triggerAttack(`${melody[currentNote % melody.length]}${octave}`);
+  
+  let randomNum = Math.floor(Math.random() * fMinorScale.length);
+  melodicSynth.triggerAttack(`${fMinorScale[randomNum]}${octave}`);
+
+  // let newTuner = map(mouseX, 0, width, 0.1, 100);
+  // vibrato.frequency.value = newTuner;
+  // vibrato.depth.value = newTuner;
 }
 
 function mouseReleased(){
   melodicSynth.triggerRelease();
+
+  // vibrato.frequency.value = 0.1;
+  // vibrato.depth.value = 0.1;
+}
+
+
+function keyPressed(){
+  if(key === "ArrowUp"){
+    const vibratoValue = vibrato.frequency.value + 0.1;
+
+    vibrato.frequency.value = vibratoValue;
+    vibrato.depth.value = vibratoValue;
+    console.log("up arrow pressed");
+  }
+
+    if(key === "ArrowDown"){
+    const vibratoValue = vibrato.frequency.value - 0.1;
+
+    vibrato.frequency.value = vibratoValue;
+    vibrato.depth.value = vibratoValue;
+    console.log("down arrow pressed");
+  }
+    if(key === "r"){
+    const vibratoValue = 0.1;
+
+    vibrato.frequency.value = vibratoValue;
+    vibrato.depth.value = vibratoValue;
+    console.log("reset");
+  }
 }
