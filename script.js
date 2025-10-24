@@ -4,6 +4,7 @@ const playButton = document.getElementById("play-button");
 Tone.Transport.bpm.value = 160;
 
 let isAudioPlaying = false;
+let currentNote = -1;
 
 let FMinor7 = ["F4", "Ab4", "C5", "Eb5"];
 let Db7 = ["Db4", "F4", "Ab4", "C5"];
@@ -27,7 +28,10 @@ let chordProgression = [
   ["3:3:0", Db7],
 ]
 
-let melody = ["F3", "Ab3", "C4", "G3", "Bb3", "C4", "Eb4", "C4", "Ab4"];
+// let melody = ["F3", "Ab3", "C4", "G3", "Bb3", "C4", "Eb4", "C4", "Ab4"];
+let melody = ["F", "Ab", "C", "G", "Bb", "C", "Eb", "C", "Ab"];
+
+let octave = 3;
 
 let bassline = ["F2", null, null, "F2", null,  null, "F2", "C2", "F2", null, null, "F2", null,  null, "F2", "C2", "Db2", null, null, "Db2", null,  null, "Db2", "Ab2", "Db2", null, null, "Db2", null,  null, "Db2", "Ab2"];
 
@@ -169,9 +173,6 @@ window.addEventListener("mousemove", (event) => {
     // freeverb.dampening.value = freeverbDampening;
     // freeverb.dampening.rampTo( freeverbDampening, 0.1, 1);
     
-
-
-
         //     distortGain.gain.rampTo(0, 0.1, Tone.now(), () => {
         //     distortGain.disconnect(Tone.Destination);
         // });
@@ -188,58 +189,30 @@ window.addEventListener("mousemove", (event) => {
 
 function setup(){
   mainCanvas = createCanvas(600, 400);
-  // mainCanvas.mouseClicked(canvasClick);
   background(200);
 }
 
 function draw(){
-  // if(mouseX >= 0 && mouseX <= width && mouseY >= 0 && mouseY <= height){
-  //   console.log(mouseX, mouseY);
-  // }
+  if(mouseX >= 0 && mouseX <= width && mouseY >= 0 && mouseY <= height){
+    console.log(mouseX, mouseY);
+    if(mouseY <= 400 && mouseY >300){
+      octave = 2;
+    } else if(mouseY < 300 && mouseY > 200){
+      octave = 3;
+    } else if (mouseY < 200 && mouseY > 100) {
+      octave = 4;
+    } else if (mouseY < 100 && mouseY > 0){
+      octave = 5;
+    }
+  }
 
 }
 
-let currentNote = -1;
-
-// function canvasClick() {
-//   console.log(currentNote % 8);
-//   melodicSynth.triggerAttackRelease(melody[currentNote % melody.length], "8n", "4n");
-
-// }
-
 function mousePressed(){
   currentNote++;
-  melodicSynth.triggerAttack(melody[currentNote % melody.length]);
+  melodicSynth.triggerAttack(`${melody[currentNote % melody.length]}${octave}`);
 }
 
 function mouseReleased(){
   melodicSynth.triggerRelease();
 }
-
-// const sequence = new Tone.Sequence((time, note) => {
-//     synth.triggerAttackRelease(note, "8n", time)
-// }, melody, "8n"
-// );
-// sequence.start(0);
-
-// const sequence = new Tone.Sequence((time, note) => {
-//     synth.triggerAttackRelease(note, "8n", time)
-// }, melody, "8n"
-// );
-// sequence.start(0);
-
-
-// const melodyPart = new Tone.Sequence((time, note) => {
-//   synth.triggerAttackRelease(note, "8n", time);
-// }, melody).start(0); // Start at the beginning of the transport
-
-// const bassPart = new Tone.Sequence((time, note) => {
-//   bassSynth.triggerAttackRelease(note, "8n", time);
-// }, bass).start(0);
-
-// melodyPart.loop = true;
-// bassPart.loop = true;
-
-// sequence.loop = true;
-
-
