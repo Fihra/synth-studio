@@ -41,6 +41,8 @@ let detuner = 0;
 
 let bassline = ["F2", null, null, "F2", null,  null, "F2", "C2", "F2", null, null, "F2", null,  null, "F2", "C2", "Db2", null, null, "Db2", null,  null, "Db2", "Ab2", "Db2", null, null, "Db2", null,  null, "Db2", "Ab2"];
 
+let snareLine = [null, null, 1, null, null, null, 1, 1, null, 1, null, 1, 1, null, 1, null]; // Using 1 for hits, null for rests
+
 let synth = new Tone.PolySynth({
   envelope: {
       attack: 0.5,
@@ -69,9 +71,20 @@ let bassSynth = new Tone.FMSynth({
   }
 }).toDestination();
 
+let snare = new Tone.NoiseSynth({
+  envelope: {
+    attack: 0.005,
+    decay: 0.2,
+    sustain: 0,
+    release: 0.2
+  }
+}).toDestination();
+
 const filter = new Tone.Filter(500, "lowpass").toDestination();
+const highpass = new Tone.Filter(1200, "highpass").toDestination();  
 
 kick.connect(filter);
+snare.connect(highpass);
 
 
 const part = new Tone.Part((time, chord) => {
@@ -89,35 +102,87 @@ const kickPart = new Tone.Loop((time) => {
   kick.triggerAttackRelease("C2", "8n", time);
 }, "4n").start();
 
+
 const bassPart = new Tone.Sequence((time, note) => {
-  // console.log(note);
   bassSynth.triggerAttackRelease(note, "8n", time);
 }, bassline, "8n").start();
 
-// const freeverb = new Tone.Freeverb({
-//     roomSize: 0.5,
-//     dampening: 1000,
-// }).toDestination();
+const snarePart = new Tone.Sequence((time, hit) => {
+  if (hit) {
+    snare.triggerAttackRelease("8n", time);  // For noise synth, we only need duration
+  }
+}, snareLine, "8n").start();
 
 const vibrato = new Tone.Vibrato({
   frequency: 0.1,
   depth: 0.1,
 }).toDestination();
 
+const tremolo = new Tone.Tremolo({
+  frequency: 5,
+  depth: 0.1
+}).toDestination();
+
+// Start with melodicSynth routed to vibrato (no tremolo active)
 melodicSynth.connect(vibrato);
+
+// Tremolo toggle (spacebar hold)
+let tremoloHeld = false;
+
+function applyTremoloRouting() {
+  // Ensure context is started
+  Tone.start();
+  tremolo.start();
+
+  // Route main synths through the tremolo
+  // try { synth.disconnect(); } catch (e) {}
+  // synth.connect(tremolo);
+
+  // try { bassSynth.disconnect(); } catch (e) {}
+  // bassSynth.connect(tremolo);
+
+  // Route melodic synth through tremolo as well
+  try { melodicSynth.disconnect(); } catch (e) {}
+  melodicSynth.connect(tremolo);
+}
+
+function removeTremoloRouting() {
+  tremolo.stop();
+
+  // Restore original routings
+  // try { synth.disconnect(); } catch (e) {}
+  // synth.toDestination();
+
+  // try { bassSynth.disconnect(); } catch (e) {}
+  // bassSynth.toDestination();
+
+  try { melodicSynth.disconnect(); } catch (e) {}
+  melodicSynth.connect(vibrato);
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && !e.repeat) {
+    e.preventDefault();
+    if (!tremoloHeld) {
+      tremoloHeld = true;
+      applyTremoloRouting();
+    }
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (tremoloHeld) {
+      tremoloHeld = false;
+      removeTremoloRouting();
+    }
+  }
+});
 
 // synth.connect(filter);
 // synth.chain(vibrato, freeverb);
 // bassSynth.connect(filter);
-
-// Map values between a range
-// function map(value, inMin, inMax, outMin, outMax) {
-//     return ((value - inMin) * (outMax - outMin)) / (inMax - inMin) + outMin;
-// }
-
-// function clamp(value, min, max) {
-//   return Math.min(Math.max(value, min), max);
-// }
 
 playButton.addEventListener("click", () => {
 
@@ -128,15 +193,18 @@ playButton.addEventListener("click", () => {
 
         synth.volume.value = -16;
         bassSynth.volume.value = 0;
+        snare.volume.value = -20;
         
         // Make sure our part is properly started
         part.stop(); // Stop first to ensure clean state
         kickPart.stop();
         bassPart.stop();
+        snarePart.stop();
 
         part.start(0); // Start from beginning
         kickPart.start(0);
         bassPart.start(0);
+        snarePart.start(0);
         
         // Start the transport
         Tone.Transport.start();
@@ -148,11 +216,13 @@ playButton.addEventListener("click", () => {
         part.stop();
         kickPart.stop();
         bassPart.stop();
+        snarePart.stop();
 
         // Release any hanging notes
         synth.releaseAll();
         kick.releaseAll();
         bassSynth.releaseAll();
+        snare.releaseAll();
     }
 })
 
@@ -202,9 +272,14 @@ function setup(){
 function draw(){
   cursor("crosshair");
   background(200);
+  let colorVal = map(mouseX, 0, width, 0, 255);
+  let colorValY = map(mouseY, 0, height, 0, 255);
+  
+  background(colorVal, 100, colorValY);
+  noStroke();
 
   if(mouseIsPressed === true){
-    ellipse(mouseX, mouseY, 50, 50);
+    ellipse(mouseX, mouseY, 30, 30);
   }
 
   if(mouseX >= 0 && mouseX <= width && mouseY >= 0 && mouseY <= height){
@@ -249,20 +324,18 @@ function mouseReleased(){
 
 
 function keyPressed(){
-  if(key === "ArrowUp"){
+  if(key === "w"){
     const vibratoValue = vibrato.frequency.value + 0.1;
 
     vibrato.frequency.value = vibratoValue;
     vibrato.depth.value = vibratoValue;
-    console.log("up arrow pressed");
   }
 
-    if(key === "ArrowDown"){
+    if(key === "s"){
     const vibratoValue = vibrato.frequency.value - 0.1;
 
     vibrato.frequency.value = vibratoValue;
     vibrato.depth.value = vibratoValue;
-    console.log("down arrow pressed");
   }
     if(key === "r"){
     const vibratoValue = 0.1;
@@ -271,4 +344,15 @@ function keyPressed(){
     vibrato.depth.value = vibratoValue;
     console.log("reset");
   }
+
+  if(key === " "){
+    console.log("space pressed");
+    const tremoloValue = 10;
+    tremolo.frequency.value = tremoloValue;
+    tremolo.depth.value = 0.5;
+  } else {
+    tremolo.frequency.value = 5;
+    tremolo.depth.value = 0.1;
+  }
+
 }
