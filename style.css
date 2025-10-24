@@ -1,0 +1,10 @@
+body {
+    margin: 0 auto;
+    text-align: center;
+    color: white;
+    background: black;
+}
+
+#content {
+    margin-top: 50px;
+}
