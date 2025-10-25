@@ -10,6 +10,9 @@ Tone.Transport.bpm.value = 160;
 let isAudioPlaying = false;
 let currentNote = -1;
 
+let previousOctave;
+let randomNum;
+
 let FMinor7 = ["F4", "Ab4", "C5", "Eb5"];
 let Db7 = ["Db4", "F4", "Ab4", "C5"];
 
@@ -58,7 +61,8 @@ let melodicSynth = new Tone.Synth({
     decay: 0.5,
     sustain: 0.8,
     release: 1.0
-  }
+  },
+  portamento: 0.1
 }).toDestination();
 
 let kick = new Tone.MembraneSynth().toDestination();
@@ -227,40 +231,6 @@ playButton.addEventListener("click", () => {
 })
 
 window.addEventListener("mousemove", (event) => {
-    // const mouseX = event.clientX;
-    // const mouseY = event.clientY;
-    // console.log(`Mouse X: ${mouseX}, Mouse Y: ${mouseY}`);
-
-    // const lowPassMe = map(mouseX, 0, window.innerWidth, 0, 10000);
-
-    // const vibratoDepth = map(mouseX, 0, window.innerWidth, 0, 0.5);
-    // const vibratoFrequency = map(mouseX, 0, window.innerWidth, 0.1, 8);
-    // vibrato.depth.value = vibratoDepth;
-    // vibrato.frequency.value = vibratoFrequency;
-
-    // const freeverbRoomSize = map(mouseY,0, window.innerHeight, 0, 1);
-    // const freeverbDampening = map(mouseY,0, window.innerHeight, 200, 3000);
-    // freeverb.roomSize.value = freeverbRoomSize;
-    // freeverb.roomSize.rampTo( freeverbRoomSize, 0.1, 1);
-
-    // const tempoTime = map(mouseX, 0, window.innerWidth, 50, 300);
-    // console.log(tempoTime);
-    // Tone.Transport.bpm.rampTo(tempoTime, 0.3);
-    
-    // freeverb.dampening.value = freeverbDampening;
-    // freeverb.dampening.rampTo( freeverbDampening, 0.1, 1);
-    
-        //     distortGain.gain.rampTo(0, 0.1, Tone.now(), () => {
-        //     distortGain.disconnect(Tone.Destination);
-        // });
-
-    // filter.frequency.rampTo(lowPassMe, 1);
-    // filter.frequency.value = lowPassMe;
-
-    // filter.frequency.rampTo(mouseY, 10);
-
-    // synth.volume.rampTo(mouseX / 10 - 30, 0.1);
-    // bassSynth.volume.rampTo(mouseX / 10 - 30, 0.1);
 
 })
 
@@ -283,7 +253,6 @@ function draw(){
   }
 
   if(mouseX >= 0 && mouseX <= width && mouseY >= 0 && mouseY <= height){
-    // console.log(mouseX, mouseY);
     if(mouseY <= 400 && mouseY >300){
       octave = 2;
     } else if(mouseY < 300 && mouseY > 200){
@@ -303,16 +272,25 @@ vibratoSlider.addEventListener("input", (event) => {
     vibrato.depth.value = vibratoValue;
 });
 
-function mousePressed(){
-  // currentNote++;
-  // melodicSynth.triggerAttack(`${melody[currentNote % melody.length]}${octave}`);
-  
-  let randomNum = Math.floor(Math.random() * fMinorScale.length);
-  melodicSynth.triggerAttack(`${fMinorScale[randomNum]}${octave}`);
 
+function mousePressed(){
+  
+
+  randomNum = Math.floor(Math.random() * fMinorScale.length);
+  melodicSynth.triggerAttack(`${fMinorScale[randomNum]}${octave}`);
+  previousOctave = octave;
   // let newTuner = map(mouseX, 0, width, 0.1, 100);
   // vibrato.frequency.value = newTuner;
   // vibrato.depth.value = newTuner;
+}
+
+function mouseDragged(){
+  if (!randomNum || !previousOctave) return
+
+  if(octave != previousOctave){
+    melodicSynth.triggerAttack(`${fMinorScale[randomNum]}${octave}`);
+    previousOctave = octave;
+  }
 }
 
 function mouseReleased(){
